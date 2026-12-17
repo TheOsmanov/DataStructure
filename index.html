@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="An interactive lesson about recursion, stack frames, factorial and Fibonacci.">
+  <title>Recursion &amp; the Call Stack</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#problem">Skip to lesson</a>
+<header class="site-header">
+  <a class="brand" href="#top" aria-label="Recursion lesson home"><span class="brand-mark"><i></i><i></i><i></i></span><span>RECURSION<span class="brand-sub"> / CS LAB</span></span></a>
+  <a class="header-link" href="#quiz">Knowledge check</a>
+</header>
+<main id="top">
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <span class="eyebrow">DATA STRUCTURES &amp; ALGORITHMS</span>
+        <h1>Recursion &amp;<br>the <em>call stack.</em></h1>
+        <p>How a function calls itself, solves a smaller problem, and returns the answer—one stack frame at a time.</p>
+        <div class="hero-actions"><a class="button primary" href="#problem">Start the lesson</a><a class="button outline" href="#visualizer">Try the visualizer</a></div>
+        <div class="hero-topics"><span>Base case</span><span>Stack frames</span><span>Factorial</span><span>Fibonacci</span></div>
+      </div>
+      <div class="hero-diagram" aria-label="Illustration of three calls on a stack, with factorial 3 on top">
+        <div class="diagram-top"><span>CALL STACK</span><span class="status"><b></b> Executing</span></div>
+        <div class="hero-stack">
+          <div class="hero-frame frame-top"><span><small>ACTIVE FRAME</small><strong>factorial(3)</strong></span><code>3 × ?</code></div>
+          <div class="hero-frame"><span><small>WAITING</small><strong>factorial(4)</strong></span><code>4 × ?</code></div>
+          <div class="hero-frame"><span><small>WAITING</small><strong>factorial(5)</strong></span><code>5 × ?</code></div>
+        </div>
+        <div class="diagram-bottom"><span>Newest call is on top</span><span>Last in, first out</span></div>
+      </div>
+    </div>
+  </section>
+  <div class="lesson-layout">
+    <aside class="sidebar">
+      <nav aria-label="Lesson sections">
+        <div class="side-title">LESSON CONTENTS</div>
+        <a href="#problem" data-nav="problem"><span>01</span> The problem</a>
+        <a href="#how" data-nav="how"><span>02</span> How it works</a>
+        <a href="#example" data-nav="example"><span>03</span> Worked example</a>
+        <a href="#visualizer" data-nav="visualizer"><span>04</span> Stack visualizer</a>
+        <a href="#python" data-nav="python"><span>05</span> Python code</a>
+        <a href="#complexity" data-nav="complexity"><span>06</span> Complexity</a>
+        <a href="#comparison" data-nav="comparison"><span>07</span> Real-world use</a>
+        <a href="#quiz" data-nav="quiz"><span>08</span> Quiz &amp; sources</a>
+      </nav>
+      <div class="side-footer"><span class="stack-icon">▱</span> Learn by stepping through each function call.</div>
+    </aside>
+    <article class="lesson">
+      <section class="lesson-section" id="problem">
+        <div class="section-kicker">01 / THE PROBLEM</div>
+        <h2>One big problem.<br>Many smaller versions.</h2>
+        <p class="lead">Some problems repeat the same pattern at every level. Recursion lets us express the solution in terms of a smaller version of the same problem.</p>
+        <div class="example-card">
+          <div><span class="pill">EVERYDAY EXAMPLE</span><h3>Searching inside nested boxes</h3><p>Imagine looking for a key in a box. Inside it is another box, and inside that is a smaller one. Open each box, look for the key, and repeat until you find it or there are no boxes left.</p><p>Each box is a smaller version of the same search. Finding the key or an empty box is the stopping condition.</p></div>
+          <div class="nested" role="img" aria-label="A large box contains a medium box, which contains a smaller box with a key"><div class="box-layer outer"><span>Box 1</span><div class="box-layer middle"><span>Box 2</span><div class="box-layer inner"><span>Box 3</span><strong>KEY</strong></div></div></div></div>
+        </div>
+        <p class="note">Recursive problems appear in nested folders, tree structures, divide-and-conquer algorithms and mathematical sequences.</p>
+      </section>
+      <section class="lesson-section" id="how">
+        <div class="section-kicker">02 / HOW IT WORKS</div>
+        <h2>Call, wait, return.</h2>
+        <p>Recursion is when a function calls itself. Each call gets its own stack frame and continues only when the newer call returns. Two parts make recursion work:</p>
+        <div class="two-col">
+          <div class="concept"><span class="concept-label base">BASE CASE</span><h3>Know when to stop.</h3><p>The smallest input already has a known answer. For factorial, <code>0! = 1! = 1</code>.</p></div>
+          <div class="concept"><span class="concept-label rec">RECURSIVE CASE</span><h3>Make the problem smaller.</h3><p>Call the function with a smaller input. For example, <code>5! = 5 × 4!</code>.</p></div>
+        </div>
+        <div class="flow-diagram" role="img" aria-label="Check the base case. If true, return the answer. Otherwise call with smaller input and combine the result.">
+          <div><span class="flow-node">Function call</span><span class="flow-line">↓</span><span class="flow-node decision">Base case?</span></div>
+          <div class="flow-branches"><div><small>YES</small><span class="flow-node base">Return known answer</span></div><div><small>NO</small><span class="flow-node rec">Call with smaller input</span><span class="flow-line">↓</span><span class="flow-node">Combine &amp; return</span></div></div>
+        </div>
+        <h3>What is a stack frame?</h3>
+        <p>A stack frame is a record for one active function call. It holds that call's arguments, local values and the information needed to resume its caller. New calls are <strong>pushed</strong> onto the top; finished calls are <strong>popped</strong> off. This is LIFO: last in, first out. [1]</p>
+        <div class="warning"><strong>Stack overflow</strong><p>If the stopping condition is missing, unreachable, or the recursion becomes too deep, frames keep accumulating. Python normally raises <code>RecursionError</code> when its recursion depth limit is exceeded, rather than allowing uncontrolled stack growth. [2]</p><code>def broken(n):<br>&nbsp;&nbsp;&nbsp;&nbsp;return broken(n) &nbsp;# No base case!</code></div>
+      </section>
+      <section class="lesson-section" id="example">
+        <div class="section-kicker">03 / STEP-BY-STEP EXAMPLE</div>
+        <h2>Calculate factorial(5).</h2>
+        <p>Factorial means multiplying an integer by every positive integer smaller than it. For example, five different books can be arranged in <strong>5! = 120</strong> ways.</p>
+        <div class="formula"><span>5!</span><span>=</span><span>5 × 4 × 3 × 2 × 1</span><span>=</span><strong>120</strong></div>
+        <div class="table-wrap"><table><thead><tr><th>Step</th><th>Action</th><th>Explanation</th><th>Depth</th></tr></thead><tbody>
+          <tr><td>1</td><td><span class="action push">Push</span> factorial(5)</td><td>Wait for 5 × factorial(4)</td><td>1</td></tr>
+          <tr><td>2</td><td><span class="action push">Push</span> factorial(4)</td><td>Wait for 4 × factorial(3)</td><td>2</td></tr>
+          <tr><td>3</td><td><span class="action push">Push</span> factorial(3)</td><td>Wait for 3 × factorial(2)</td><td>3</td></tr>
+          <tr><td>4</td><td><span class="action push">Push</span> factorial(2)</td><td>Wait for 2 × factorial(1)</td><td>4</td></tr>
+          <tr><td>5</td><td><span class="action push">Push</span> factorial(1)</td><td>Base case reached</td><td>5</td></tr>
+          <tr><td>6</td><td><span class="action pop">Pop</span> factorial(1)</td><td>Return 1</td><td>4</td></tr>
+          <tr><td>7</td><td><span class="action pop">Pop</span> factorial(2)</td><td>2 × 1 = 2</td><td>3</td></tr>
+          <tr><td>8</td><td><span class="action pop">Pop</span> factorial(3)</td><td>3 × 2 = 6</td><td>2</td></tr>
+          <tr><td>9</td><td><span class="action pop">Pop</span> factorial(4)</td><td>4 × 6 = 24</td><td>1</td></tr>
+          <tr><td>10</td><td><span class="action pop">Pop</span> factorial(5)</td><td>5 × 24 = <strong>120</strong></td><td>0</td></tr>
+        </tbody></table></div>
+        <h3>Another example: Fibonacci</h3>
+        <p>The Fibonacci sequence starts with 0 and 1. Each following number is the sum of the two previous numbers: <code>F(n) = F(n−1) + F(n−2)</code>.</p>
+        <div class="sequence" aria-label="Fibonacci values from zero through six"><div><small>F(0)</small><b>0</b></div><div><small>F(1)</small><b>1</b></div><div><small>F(2)</small><b>1</b></div><div><small>F(3)</small><b>2</b></div><div><small>F(4)</small><b>3</b></div><div><small>F(5)</small><b>5</b></div><div><small>F(6)</small><b>8</b></div></div>
+        <div class="fib-diagram"><div class="fib-caption">RECURSION TREE FOR F(4)</div><div class="tree-scroll"><ul class="tree"><li><span>F(4) = 3</span><ul><li><span>F(3) = 2</span><ul><li><span>F(2) = 1</span><ul><li><span class="leaf">F(1) = 1</span></li><li><span class="leaf">F(0) = 0</span></li></ul></li><li><span class="leaf">F(1) = 1</span></li></ul></li><li><span>F(2) = 1</span><ul><li><span class="leaf">F(1) = 1</span></li><li><span class="leaf">F(0) = 0</span></li></ul></li></ul></li></ul></div><p class="caption">Repeated calls, such as F(2), recalculate the same result. Only one branch is active at a time in the call stack.</p></div>
+      </section>
+
+      <section class="lesson-section" id="visualizer">
+        <div class="section-kicker">04 / INTERACTIVE ELEMENT</div>
+        <h2>Watch the call stack.</h2>
+        <p class="lead">Step through each push and pop. Observe the active frame at the top, the waiting frames below, and the returned values.</p>
+        <div class="lab">
+          <div class="lab-top"><div><span class="lab-label">LIVE STACK VISUALIZER</span><h3 id="lab-title">factorial(5)</h3></div><label class="input-label" for="n-input">Input n <select id="n-input" aria-label="Factorial input"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option selected>5</option><option>6</option><option>7</option><option>8</option></select></label></div>
+          <div class="lab-body">
+            <div class="stack-panel"><div class="panel-head"><span>CALL STACK</span><span id="depth">0 frames</span></div><div class="stack-top-label">TOP / most recent call</div><div id="frames" class="live-stack"> <p class="empty">The stack is empty.<br>Press Next to start.</p></div><div class="stack-base">BOTTOM / first call</div></div>
+            <div class="trace-panel"><div class="panel-head"><span>EXECUTION TRACE</span><span id="step-label">Step 0 of 10</span></div><div class="current-action" aria-live="polite"><span id="action-badge" class="trace-badge">READY</span><h4 id="event-title">Ready to call</h4><p id="event-message">Start the calculation to push the first frame.</p><div id="calculation" class="calculation">factorial(5)</div></div><div class="result-box"><span>LAST RETURNED VALUE</span><strong id="last-value">—</strong></div><div class="result-box final"><span>FINAL RESULT</span><strong id="final-value">—</strong></div></div>
+          </div>
+          <div class="lab-controls"><div class="progress-track"><div id="progress-bar" role="progressbar" aria-label="Execution progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div></div><div class="controls"><button id="prev" class="control" disabled>Previous</button><button id="next" class="control next">Next</button><button id="play" class="control">Play</button><button id="reset" class="control reset">Reset</button></div></div>
+        </div>
+        <p class="note">The visualizer shows the logical factorial frames only, not the browser or Python interpreter's own internal frames.</p>
+      </section>
+
+      <section class="lesson-section" id="python">
+        <div class="section-kicker">05 / PYTHON IMPLEMENTATION</div>
+        <h2>From idea to code.</h2>
+        <p>Both functions validate the input, stop at a base case, and call themselves with a smaller input. The final block runs the sample when the file is executed directly.</p>
+        <div class="code-window"><div class="code-header"><span><i></i><i></i><i></i> recursion.py</span><a href="recursion.py" download>Download .py</a></div><pre><code id="python-code"># AI-assisted learning example; review and explain every line before submission.
+# The functions accept non-negative integers.
+
+def factorial(n):
+    &quot;&quot;&quot;Return n! using recursion.&quot;&quot;&quot;
+    if type(n) is not int or n &lt; 0:
+        raise ValueError(&quot;n must be a non-negative integer&quot;)
+    if n &lt;= 1:                  # Base case: stop calling
+        return 1
+    return n * factorial(n - 1) # Recursive case: solve a smaller problem
+
+
+def fibonacci(n):
+    &quot;&quot;&quot;Return the nth Fibonacci number using naive recursion.&quot;&quot;&quot;
+    if type(n) is not int or n &lt; 0:
+        raise ValueError(&quot;n must be a non-negative integer&quot;)
+    if n &lt;= 1:                  # Base cases: F(0)=0, F(1)=1
+        return n
+    # Combine two smaller results.
+    return fibonacci(n - 1) + fibonacci(n - 2)
+
+
+if __name__ == &quot;__main__&quot;:
+    print(&quot;factorial(5) =&quot;, factorial(5))
+    print(&quot;fibonacci(6) =&quot;, fibonacci(6))
+</code></pre></div>
+        <div class="two-col sample"><div><h3>Sample input</h3><code>factorial(5)<br>fibonacci(6)</code></div><div><h3>Sample output</h3><code>factorial(5) = 120<br>fibonacci(6) = 8</code></div></div>
+        <p class="note">AI assistance is marked in the file. Run it with Python 3 using <code>python recursion.py</code>. The visualizer is a JavaScript simulation, not an embedded Python interpreter.</p>
+      </section>
+      <section class="lesson-section" id="complexity">
+        <div class="section-kicker">06 / BIG-O COMPLEXITY</div>
+        <h2>How much work and memory?</h2>
+        <p>The following bounds count arithmetic operations as constant-time and measure auxiliary memory, excluding the potentially large output integer. For a given non-negative input n, both algorithms follow a deterministic path. There is no data-dependent best or average case at fixed n.</p>
+        <div class="table-wrap"><table><thead><tr><th>Algorithm</th><th>Case</th><th>Time</th><th>Auxiliary space</th></tr></thead><tbody>
+          <tr><td rowspan="3"><strong>Recursive factorial</strong></td><td>Best (base: n ≤ 1)</td><td><code>O(1)</code></td><td><code>O(1)</code></td></tr>
+          <tr><td>Average (non-base n)</td><td><code>O(n)</code></td><td><code>O(n)</code></td></tr><tr><td>Worst (non-base n)</td><td><code>O(n)</code></td><td><code>O(n)</code></td></tr>
+          <tr><td rowspan="3"><strong>Naive recursive Fibonacci</strong></td><td>Best (base: n ≤ 1)</td><td><code>O(1)</code></td><td><code>O(1)</code></td></tr>
+          <tr><td>Average (non-base n)</td><td><code>O(2ⁿ)</code></td><td><code>O(n)</code></td></tr><tr><td>Worst (non-base n)</td><td><code>O(2ⁿ)</code></td><td><code>O(n)</code></td></tr>
+        </tbody></table></div>
+        <div class="two-col"><div class="concept"><h3>Factorial: linear</h3><p>Each call creates one smaller call. The initial descent has n frames for n ≥ 1, and each frame returns once. Time and peak stack use grow linearly.</p><code>T(n) = T(n−1) + O(1)</code></div><div class="concept"><h3>Fibonacci: exponential</h3><p>Each non-base call creates two smaller calls, many of which repeat. The total calls grow exponentially (tighter bound Θ(φⁿ), φ ≈ 1.618), but the longest active chain is linear. [3]</p><code>T(n) = T(n−1) + T(n−2) + O(1)</code></div></div>
+      </section>
+      <section class="lesson-section" id="comparison">
+        <div class="section-kicker">07 / COMPARISON &amp; REAL-WORLD USE</div>
+        <h2>Recursion or iteration?</h2>
+        <p>Iteration repeats instructions using a loop. Recursion repeats the solution through function calls. Both can solve factorial, but the memory cost differs.</p>
+        <div class="table-wrap"><table><thead><tr><th>Approach</th><th>Factorial time</th><th>Extra space</th><th>Trade-off</th></tr></thead><tbody><tr><td><strong>Recursion</strong></td><td>O(n)</td><td>O(n)</td><td>Natural for nested subproblems; needs stack frames.</td></tr><tr><td><strong>Iteration (loop)</strong></td><td>O(n)</td><td>O(1)</td><td>More memory efficient for a simple repeated calculation.</td></tr></tbody></table></div>
+        <p>For Fibonacci, an iterative solution keeps only the previous two values and takes O(n) time and O(1) auxiliary space under the same arithmetic model. Memoization also avoids repeated recursive calculations by storing previous results.</p>
+        <h3>Where it appears in software</h3>
+        <div class="use-list"><div><strong>File systems</strong><p>Recursive directory traversal processes subfolders in the same way as the parent folder.</p></div><div><strong>Tree traversal</strong><p>Search engines, parsers and data structures can process each child node using the same procedure.</p></div><div><strong>Divide and conquer</strong><p>Merge sort recursively divides a list into smaller lists and merges the sorted results. [1]</p></div></div>
+        <p class="note">Use recursion when the problem is naturally recursive and depth is manageable. Prefer iteration when a simple loop provides the same result with less memory.</p>
+      </section>
+      <section class="lesson-section" id="quiz">
+        <div class="section-kicker">08 / SELF-CHECK QUIZ &amp; SOURCES</div>
+        <h2>Check your understanding.</h2>
+        <p>Select an answer for each question. You will receive immediate feedback.</p>
+        <div class="quiz-summary"><span id="quiz-score">0 / 5 correct</span><span id="quiz-answered">0 answered</span><button id="quiz-reset" class="small-button">Reset quiz</button></div>
+        <div id="quiz-list"></div>
+        <h3 class="sources-title">Sources</h3>
+        <ol class="sources">
+          <li><strong>Textbook:</strong> Brad Miller, David Ranum et al., <a href="https://runestone.academy/ns/books/published/pythonds3/index.html" target="_blank" rel="noopener">Problem Solving with Algorithms and Data Structures using Python (3rd ed.)</a>, Chapter 4: Recursion, and Chapter 5: Searching and Sorting. <a href="https://runestone.academy/ns/books/published/pythonds3/Recursion/StackFramesImplementingRecursion.html" target="_blank" rel="noopener">§4.6 Stack Frames</a>.</li>
+          <li><strong>Official Python documentation:</strong> <a href="https://docs.python.org/3/library/exceptions.html#RecursionError" target="_blank" rel="noopener">Built-in exceptions: RecursionError</a>; <a href="https://docs.python.org/3/library/sys.html#sys.getrecursionlimit" target="_blank" rel="noopener">sys.getrecursionlimit()</a>.</li>
+          <li><strong>OpenDSA (Virginia Tech):</strong> <a href="https://opendsa-server.cs.vt.edu/ODSA/Books/usek/gin231/spring-2022/TR_930am/html/RecurrenceIntro.html" target="_blank" rel="noopener">Recurrence Relations</a> — factorial and Fibonacci recurrences.</li>
+        </ol>
+        <div class="downloads"><h3>Source files</h3><p>Open or save the original files; keep them together in one folder to run the lesson offline.</p><div><a href="index.html" download>index.html</a><a href="style.css" download>style.css</a><a href="script.js" download>script.js</a><a href="recursion.py" download>recursion.py</a><a href="recursion-source.zip" download>All files (.zip)</a></div></div>
+      </section>
+    </article>
+  </div>
+</main>
+<footer class="site-footer"><span>RECURSION / CS LAB</span><a href="#top">Return to top</a></footer>
+<noscript><p class="note">Enable JavaScript to use the stack visualizer and quiz.</p></noscript>
+</body>
+</html>
