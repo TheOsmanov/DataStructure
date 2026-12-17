@@ -1,4 +1,3 @@
-# AI-assisted learning example; review and explain every line before submission.
 # The functions accept non-negative integers.
 
 def factorial(n):
