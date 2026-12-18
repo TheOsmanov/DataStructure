@@ -123,7 +123,6 @@
 # The functions accept non-negative integers.
 
 def factorial(n):
-    &quot;&quot;&quot;Return n! using recursion.&quot;&quot;&quot;
     if type(n) is not int or n &lt; 0:
         raise ValueError(&quot;n must be a non-negative integer&quot;)
     if n &lt;= 1:                  # Base case: stop calling
@@ -132,7 +131,6 @@ def factorial(n):
 
 
 def fibonacci(n):
-    &quot;&quot;&quot;Return the nth Fibonacci number using naive recursion.&quot;&quot;&quot;
     if type(n) is not int or n &lt; 0:
         raise ValueError(&quot;n must be a non-negative integer&quot;)
     if n &lt;= 1:                  # Base cases: F(0)=0, F(1)=1
@@ -141,9 +139,8 @@ def fibonacci(n):
     return fibonacci(n - 1) + fibonacci(n - 2)
 
 
-if __name__ == &quot;__main__&quot;:
-    print(&quot;factorial(5) =&quot;, factorial(5))
-    print(&quot;fibonacci(6) =&quot;, fibonacci(6))
+print(&quot;factorial(5) =&quot;, factorial(5))
+print(&quot;fibonacci(6) =&quot;, fibonacci(6))
 </code></pre></div>
         <div class="two-col sample"><div><h3>Sample input</h3><code>factorial(5)<br>fibonacci(6)</code></div><div><h3>Sample output</h3><code>factorial(5) = 120<br>fibonacci(6) = 8</code></div></div>
       </section>
